@@ -1,9 +1,10 @@
 import type { ToCharArray, ToNumber, ToString } from "./conversion";
 import type { PadNumberStringsStart } from "./string-utils";
 
-export type GreaterThanOrEqual<A extends number, B extends number> = A extends B
-  ? true
-  : GreaterThanWithStrings<`${A}`, `${B}`>;
+export type GreaterThanOrEqual<
+  A extends number | string,
+  B extends number | string,
+> = A extends B ? true : GreaterThanWithStrings<`${A}`, `${B}`>;
 
 /**
  * Compare two numbers, works until 1000

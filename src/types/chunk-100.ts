@@ -214,4 +214,4 @@ export type ChunkOf100<T extends any[], U extends any[] = []> = T extends []
           ],
         ]
       >
-    : [T];
+    : [...U, T];
