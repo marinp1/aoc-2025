@@ -66,6 +66,12 @@ export type TuplifyUnion<
     ? []
     : [...TuplifyUnion<Exclude<T, L>>, L];
 
+export type UnionLength<T, S extends number = 0> = [T] extends [never]
+  ? S
+  : LastOfUnion<T> extends infer L
+    ? UnionLength<Exclude<T, L>, Sum<S, 1>>
+    : never;
+
 export type SumUnion<
   T,
   S extends number = 0,
