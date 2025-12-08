@@ -61,6 +61,34 @@ export type SplitStringByChar<
       ? SplitStringByChar<Tail, S, [...U, Head]>
       : [...U, T];
 
+export type SplitStringByWhiteSpace<
+  T extends string,
+  U extends any[] = [],
+> = 0 extends 1
+  ? null
+  : T extends ``
+    ? U
+    : T extends `${infer Head} ${infer Tail}`
+      ? Head extends ``
+        ? SplitStringByWhiteSpace<Tail, U>
+        : SplitStringByWhiteSpace<Tail, [...U, Head]>
+      : [...U, T];
+
+export type SplitStringByWhiteSpace2<
+  T extends string,
+  U extends any[] = [],
+> = 0 extends 1
+  ? null
+  : T extends ``
+    ? U
+    : T extends `${infer Head extends number | ""} ${infer Tail}`
+      ? Head extends ``
+        ? SplitStringByWhiteSpace2<Tail, U>
+        : SplitStringByWhiteSpace2<Tail, [...U, Head]>
+      : T extends `${infer T2 extends number}`
+        ? [...U, T2]
+        : never;
+
 export type Length<
   S extends string | number,
   Remaining extends string = `${S}`,
