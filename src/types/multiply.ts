@@ -62,14 +62,14 @@ type MultiplyPart<
     : never
   : Sum<Factorise<C, D>, R>;
 
-type MultiplyArray<
+type MultiplyArrayPart<
   A,
   B extends number[],
   D extends string = ``,
   Res extends number = 0,
 > = A extends [infer A1 extends number, ...infer AR]
   ? MultiplyPart<A1, B, 0, D> extends infer PM extends number
-    ? MultiplyArray<AR, B, `${D}0`, Sum<Res, PM>>
+    ? MultiplyArrayPart<AR, B, `${D}0`, Sum<Res, PM>>
     : never
   : Res;
 
@@ -77,5 +77,14 @@ export type Multiply<A extends number, B extends number> = [
   ReverseNumberString<A>,
   ReverseNumberString<B>,
 ] extends [infer AParts extends number[], infer BParts extends number[]]
-  ? MultiplyArray<AParts, BParts>
+  ? MultiplyArrayPart<AParts, BParts>
   : never;
+
+export type MultiplyArray<
+  T extends readonly number[],
+  S extends number = 1,
+> = T extends []
+  ? S
+  : T extends readonly [infer A extends number, ...infer Rest extends number[]]
+    ? MultiplyArray<Rest, Multiply<A, S>>
+    : never;
