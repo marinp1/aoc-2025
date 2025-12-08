@@ -1,6 +1,6 @@
 import type { GreaterThanWithStrings } from "./comparisons";
 import type { ToCharArray } from "./conversion";
-import type { DivideByTwo } from "#types/number-utils";
+import type { DivideByTwo } from "#types/divide";
 
 export type ReverseString<
   T extends string,

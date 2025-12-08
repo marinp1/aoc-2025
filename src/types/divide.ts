@@ -1,19 +1,7 @@
-import type { SumArray } from "./array-utils";
-import type { GreaterThanWithStrings, Maximum, Minimum } from "./comparisons";
+import type { GreaterThanWithStrings } from "./comparisons";
 import type { Minus } from "./minus";
 import type { ReverseString } from "./string-utils";
-
-type PreMultiply<
-  T extends number,
-  Y extends number,
-  N extends number[] = [],
-> = N["length"] extends Y ? N : PreMultiply<T, Y, [...N, T]>;
-
-export type Multiply<T extends number, Y extends number> = SumArray<
-  PreMultiply<Maximum<T, Y>, Minimum<T, Y>>
->;
-
-export type MultipleByTwo<T extends number> = Multiply<T, 2>;
+import type { Multiply } from "./multiply";
 
 type EvenNumbers = [0, 2, 4, 6, 8];
 
