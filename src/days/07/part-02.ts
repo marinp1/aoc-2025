@@ -1,12 +1,12 @@
-import type { EXAMPLE, EXAMPLE_2 } from "./example";
+import type { EXAMPLE } from "./example";
 import type { INPUT } from "./input";
 import type { Length, SplitStringByChar } from "#types/string-utils";
-import type { EmptyArrayOfLength, SumArray } from "#types/array-utils";
+import type { EmptyArrayOfLength } from "#types/array-utils";
 import type { Sum } from "#types/sum";
 import type { Minus } from "#types/minus";
 import type { UnionLength } from "#types/utils";
 
-type Input = EXAMPLE_2;
+type Input = INPUT;
 
 type SplitInput = SplitStringByChar<Input, "\n">;
 type SplitInputIndexList = EmptyArrayOfLength<SplitInput["length"]>;
@@ -28,31 +28,38 @@ type HasSplitter<RowIndex extends SplitInputIndices> =
 
 type GetTimelines<
   T,
-  TimelineCounts extends number[],
-  Beams extends number,
+  C extends number,
+  BeamPaths extends string,
 > = T extends SplitInputIndices
   ? HasSplitter<T> extends true
     ? {
-        [x in Beams as Rows[T][x] extends `^` ? x : never]:
-          | Minus<x, 1>
-          | Sum<x, 1>;
+        [x in BeamPaths]: x extends `${infer N1 extends number}>${string}`
+          ? Rows[T][N1] extends "^"
+            ? [Sum<N1, 1>, Minus<N1, 1>] extends [
+                infer A extends number,
+                infer B extends number,
+              ]
+              ? `${A | B}>${N1}`
+              : never
+            : `${N1}>${N1}`
+          : never;
       } extends infer I
-      ? I[keyof I] extends infer SplitBeams extends number
-        ? Exclude<Beams, keyof I> | SplitBeams extends infer NextBeams extends
-            number
-          ? GetTimelines<
-              Sum<T, 1>,
-              [...TimelineCounts, UnionLength<NextBeams>],
-              NextBeams
-            >
+      ? I[keyof I] extends infer NextPaths extends string
+        ? [UnionLength<NextPaths>, UnionLength<BeamPaths>] extends [
+            infer NLen extends number,
+            infer OLen extends number,
+          ]
+          ? GetTimelines<Sum<T, 1>, Sum<C, OLen>, NextPaths>
           : never
         : never
       : never
-    : GetTimelines<Sum<T, 1>, TimelineCounts, Beams>
-  : TimelineCounts;
+    : GetTimelines<Sum<T, 1>, C, BeamPaths>
+  : C;
 
-type TotalTimelineCounts = GetTimelines<0, [], StartIndex>;
+type C1 = GetTimelines<0, 0, `${StartIndex}>0>`>;
 
-type Total = SumArray<TotalTimelineCounts>;
+//type Total = UnionLength<TotalTimelineCounts>;
 
 // 3120 -- too low
+// 4410 -- too low
+// 4538
